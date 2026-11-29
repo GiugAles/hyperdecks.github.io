@@ -157,7 +157,13 @@
      "[Lecture 7b](07b#start)"
     ]
    ],
-   "source": "[Google Scholar: Simon Mayer](https://scholar.google.com/citations?user=SToKj14AAAAJ&hl=en&view_op=list_works&sortby=pubdate)"
+   "source": "[Google Scholar: Simon Mayer](https://scholar.google.com/citations?user=SToKj14AAAAJ&hl=en&view_op=list_works&sortby=pubdate)",
+   "refs": [
+    {
+     "to": "10#wot-td",
+     "kind": "next"
+    }
+   ]
   },
   {
    "layout": "canvas",

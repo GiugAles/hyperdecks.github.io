@@ -1189,7 +1189,14 @@
     "alt": "Solid logo: a white S in a purple hexagon",
     "shadow": false
    },
-   "source": "[solidproject.org](https://solidproject.org/), [A Short History of the Solid Protocol](https://www.w3.org/DesignIssues/history/AShortHistoryoftheSolidProtocol.html)"
+   "source": "[solidproject.org](https://solidproject.org/), [A Short History of the Solid Protocol](https://www.w3.org/DesignIssues/history/AShortHistoryoftheSolidProtocol.html)",
+   "refs": [
+    {
+     "to": "10#rdf-triples",
+     "kind": "next",
+     "label": "Triples and RDF"
+    }
+   ]
   },
   {
    "layout": "image",
@@ -1217,7 +1224,14 @@
     "Every resource has **its own URI**, so data in one pod can **link to data in any other pod**"
    ],
    "caption": "One possible layout of an auction house's pod, from the Assignment 9 sheet. The task force decides the real one.",
-   "airy": true
+   "airy": true,
+   "refs": [
+    {
+     "to": "10#rdf-triples",
+     "kind": "next",
+     "label": "Triples and RDF"
+    }
+   ]
   },
   {
    "layout": "table",

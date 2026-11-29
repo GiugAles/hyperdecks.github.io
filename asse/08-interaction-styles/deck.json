@@ -294,6 +294,10 @@
     {
      "to": "07a#multilevel",
      "kind": "recap"
+    },
+    {
+     "to": "10#level-of-coupling",
+     "kind": "next"
     }
    ]
   },
@@ -1175,7 +1179,13 @@
     {"k": "shape", "x": 67.716, "y": 8.7, "w": 31.199, "h": 4.83, "s": 2, "g": "roundRect", "fill": "#00802f", "ln": "#001307", "lw": 0.104, "tx": {"p": [{"al": "c", "r": [{"t": "SQL: Query relational databases", "sz": 1.875, "c": "#ffffff"}]}], "a": "m", "i": [0.75, 0.375, 0.75, 0.375]}},
     {"k": "shape", "x": 5.156, "y": 39.349, "w": 39.566, "h": 12.984, "s": 7, "g": "rect", "tx": {"p": [{"al": "l", "r": [{"t": "Very different functionality!", "sz": 1.667}]}, {"al": "l", "r": [{"t": "", "sz": 1.667}]}, {"al": "l", "r": [{"t": "Example: ", "sz": 1.667}, {"t": "No transitive closure ", "sz": 1.667, "b": 1}, {"t": "in GraphQL – needs two separate queries to find friends of friends.", "sz": 1.667}]}, {"al": "l", "r": [{"t": "", "sz": 1.667}]}, {"al": "l", "r": [{"t": "That’s interesting regarding ", "sz": 1.667}, {"t": "load balancing", "sz": 1.667, "b": 1}, {"t": "!", "sz": 1.667}]}], "a": "t", "i": [0.0, 0.0, 0.0, 0.0]}}
    ],
-   "id": "query-languages"
+   "id": "query-languages",
+   "refs": [
+    {
+     "to": "10#demo-sparql",
+     "kind": "next"
+    }
+   ]
   },
   {
    "layout": "canvas",
@@ -1392,6 +1402,12 @@
      "Topic URL, in-band hub, callback URI",
      "Decentralized; subscriber runs a web server"
     ]
+   ],
+   "refs": [
+    {
+     "to": "10#level-of-coupling",
+     "kind": "next"
+    }
    ]
   },
   {

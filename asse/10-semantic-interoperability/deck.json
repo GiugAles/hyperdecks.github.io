@@ -545,7 +545,8 @@
     {"k": "pic", "src": "img/81a37c5193.png", "alt": "http://upload.wikimedia.org/wikipedia/en/thumb/e/e3/Firefox-logo.svg/1072px-Firefox-logo.svg.png", "x": 60.272, "y": 11.06, "w": 10.215, "h": 9.751, "s": 2},
     {"k": "shape", "x": 16.444, "y": 17.921, "w": 39.917, "h": 5.78, "s": 3, "g": "roundRect", "fill": "#ffffff", "ln": "#00802f", "lw": 0.078, "tx": {"p": [{"al": "l", "r": [{"t": "<html>…", "sz": 1.667, "c": "#00802f"}, {"t": "Paul Schuster was born in St.Gallen", "sz": 1.667, "c": "#000000"}, {"t": "…</html>", "sz": 1.667, "c": "#00802f"}], "ls": 1.0}], "a": "m", "i": [1.181, 0.591, 0.591, 0.591]}},
     {"k": "shape", "x": 17.913, "y": 22.731, "w": 68.272, "h": 12.342, "s": 4, "g": "roundRect", "fill": "#ffffff", "ln": "#00802f", "lw": 0.078, "tx": {"p": [{"al": "l", "r": [{"t": "<html>…", "sz": 1.667, "c": "#00802f"}, {"t": "<div vocab=\"http://dbpedia.org/ontology/\" typeof=\"Person\">", "sz": 1.667}], "ls": 1.0}, {"al": "l", "r": [{"t": "  <span property=\"name\">", "sz": 1.667}, {"t": "Paul Schuster", "sz": 1.667, "b": 1}, {"t": "</span> ", "sz": 1.667}, {"t": "was born in", "sz": 1.667, "b": 1}, {"br": 1}, {"t": "  <span property=\"birthPlace\" typeof=\"Place\" href=\"https://www.wikidata.org/wiki/Q25607”>", "sz": 1.667}, {"br": 1}, {"t": "    <span property=\"name\">", "sz": 1.667}, {"t": "St.Gallen", "sz": 1.667, "b": 1}, {"t": "</span>.", "sz": 1.667}, {"br": 1}, {"t": "  </span>", "sz": 1.667}, {"br": 1}, {"t": "</div>", "sz": 1.667}, {"t": "…</html>", "sz": 1.667, "c": "#00802f"}]}], "a": "m", "i": [1.181, 0.591, 0.591, 0.591]}}
-   ]
+   ],
+   "id": "rdf-triples"
   },
   {
    "layout": "canvas",
@@ -852,7 +853,8 @@
     {"k": "shape", "x": 32.364, "y": 31.15, "w": 1.072, "h": 1.006, "rot": 30.0, "s": 2, "g": "ellipse", "fill": "#ffffff"},
     {"k": "shape", "x": 60.004, "y": 33.083, "w": 39.887, "h": 2.776, "s": 8, "g": "rect", "tx": {"p": [{"al": "l", "r": [{"t": "yggdrasil.interactions.ics.unisg.ch/workspaces/102", "sz": 1.667, "href": "https://yggdrasil.interactions.ics.unisg.ch/workspaces/102"}]}], "a": "t", "i": [0.75, 0.375, 0.75, 0.375]}},
     {"k": "shape", "x": 66.24, "y": 2.2, "w": 32.544, "h": 9.8, "g": "roundRect", "fill": "#00802f", "ln": "#001307", "lw": 0.104, "tx": {"p": [{"al": "c", "r": [{"t": "How to design ", "sz": 2.083, "c": "#ffffff"}, {"t": "autonomous consumers", "sz": 2.083, "b": 1, "c": "#ffffff"}, {"t": " able to ", "sz": 2.083, "c": "#ffffff"}, {"t": "navigate", "sz": 2.083, "i": 1, "c": "#ffffff"}, {"t": " the hypermedia and ", "sz": 2.083, "c": "#ffffff"}, {"t": "decide ", "sz": 2.083, "i": 1, "c": "#ffffff"}, {"t": "at run time?", "sz": 2.083, "c": "#ffffff"}], "pl": 0.0, "in": 0.0, "sb": 1.042}], "a": "m", "i": [0.75, 0.375, 0.75, 0.375]}}
-   ]
+   ],
+   "id": "wot-td"
   },
   {
    "layout": "canvas",
@@ -1954,5 +1956,7 @@
    ]
   }
  ],
- "ref_label": "Lecture 10"
+ "ref_label": "Lecture 10",
+ "pdf": "../ASSE-10-Semantic-Interoperability-2026-11-29.pdf",
+ "pdf_version": "29.11.2026"
 }
