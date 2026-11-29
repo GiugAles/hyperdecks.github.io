@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live SPARQL demo</title>
+<style>
+:root{--green:#00802f}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,sans-serif;color:#111;padding:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+select,button{font:inherit;padding:5px 10px;border:1px solid var(--green);border-radius:6px;background:#fff;color:var(--green)}
+button.run{background:var(--green);color:#fff;font-weight:600}
+textarea{width:100%;height:170px;font:13px/1.35 ui-monospace,Consolas,monospace;border:1px solid #bbb;border-radius:6px;padding:8px;resize:vertical}
+#msg{margin:8px 0;color:#555;font-size:13px}#msg.err{color:#b00020}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #ddd;padding:3px 7px;text-align:left;vertical-align:top;word-break:break-all}
+th{background:#e8f3ec;color:var(--green)}a{color:var(--green)}
+</style></head><body>
+<div class="bar">
+ <label>Example <select id="ex"></select></label>
+ <label>Endpoint <select id="ep">
+  <option value="https://dbpedia.org/sparql">DBpedia</option>
+  <option value="https://query.wikidata.org/sparql">Wikidata</option></select></label>
+ <button class="run" id="run">Run query</button>
+</div>
+<textarea id="q" spellcheck="false"></textarea>
+<div id="msg"></div><div id="out"></div>
+<script>
+const EX={
+"Tall Swiss soccer players (slide 24)":["https://dbpedia.org",
+`SELECT DISTINCT ?soccerplayer ?team ?height
+WHERE {
+  ?soccerplayer a <http://dbpedia.org/ontology/SoccerPlayer> ;
+                <http://dbpedia.org/ontology/team> ?team ;
+                <http://dbpedia.org/ontology/height> ?height .
+  ?team <http://dbpedia.org/ontology/ground> ?countryOfTeam .
+  ?countryOfTeam a <http://dbpedia.org/ontology/Country> .
+  FILTER (?height > 1.9)
+  FILTER (?countryOfTeam = <http://dbpedia.org/resource/Switzerland>)
+} LIMIT 20`],
+"People born in St.Gallen (DBpedia)":["https://dbpedia.org",
+`SELECT ?person ?name WHERE {
+  ?person a <http://dbpedia.org/ontology/Person> ;
+          <http://dbpedia.org/ontology/birthPlace> <http://dbpedia.org/resource/St._Gallen> ;
+          <http://xmlns.com/foaf/0.1/name> ?name .
+} LIMIT 20`],
+"St.Gallen on Wikidata (Q25607)":["https://query.wikidata.org",
+`SELECT ?property ?value WHERE {
+  wd:Q25607 ?p ?value .
+  ?property wikibase:directClaim ?p .
+} LIMIT 25`]
+};
+const $=id=>document.getElementById(id),ex=$('ex'),ep=$('ep'),q=$('q'),msg=$('msg'),out=$('out');
+for(const k of Object.keys(EX))ex.add(new Option(k,k));
+function load(){const[h,s]=EX[ex.value];q.value=s;ep.value=h.includes('wikidata')?'https://query.wikidata.org/sparql':'https://dbpedia.org/sparql'}
+ex.onchange=load;load();
+const cell=b=>{if(!b)return'';const t=document.createElement('td');
+ if(b.type==='uri'){const a=document.createElement('a');a.href=b.value;a.target='_blank';a.rel='noopener';a.textContent=b.value.replace(/^https?:\/\//,'');t.append(a)}
+ else t.textContent=b.value;return t};
+async function run(){
+ msg.className='';msg.textContent='Running…';out.textContent='';const t0=performance.now();
+ try{const r=await fetch(ep.value+'?query='+encodeURIComponent(q.value),{headers:{Accept:'application/sparql-results+json'}});
+  if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,300));
+  const j=await r.json(),vars=j.head.vars,rows=j.results.bindings;
+  const tb=document.createElement('table'),hr=tb.createTHead().insertRow();
+  for(const v of vars){const th=document.createElement('th');th.textContent=v;hr.append(th)}
+  const body=tb.createTBody();
+  for(const row of rows){const tr=body.insertRow();for(const v of vars){tr.append(cell(row[v])||document.createElement('td'))}}
+  out.append(tb);msg.textContent=rows.length+' results in '+Math.round(performance.now()-t0)+' ms, from '+new URL(ep.value).host
+ }catch(e){msg.className='err';msg.textContent='Query failed: '+e.message}}
+$('run').onclick=run;
+</script></body></html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What a machine sees on a page</title>
+<style>
+:root{--green:#00802f}
+*{box-sizing:border-box}body{margin:0;font:14px/1.4 system-ui,sans-serif;color:#111;padding:10px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+input{font:inherit;padding:4px 8px;border:1px solid #bbb;border-radius:6px;min-width:260px;flex:1}
+button{font:inherit;padding:4px 10px;border:1px solid var(--green);border-radius:6px;background:#fff;color:var(--green);cursor:pointer}
+button.on{background:var(--green);color:#fff}
+#msg{color:#555;font-size:12px;margin:3px 0 6px}#msg.err{color:#b00020}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{border:1px solid #ddd;padding:2px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#e8f3ec;color:var(--green)}
+.chips span{display:inline-block;background:#e8f3ec;color:var(--green);border-radius:10px;padding:0 8px;margin:2px 3px 2px 0;font-size:12px}
+pre{background:#f4f4f4;border-radius:6px;padding:8px;overflow:auto;font-size:12px;max-height:380px;white-space:pre-wrap;overflow-wrap:anywhere}
+h3{margin:8px 0 3px;color:var(--green);font-size:14px}.s{color:#00802f}.p{color:#b0007a}.o{color:#1a3d8f}
+</style></head><body>
+<div class="bar"><input id="u" value="https://futuresociety.ch/" aria-label="Page URL">
+ <button id="go">Look</button>
+ <button data-v="e" class="on">Entities</button><button data-v="t">Triples</button><button data-v="l">llms.txt</button><button data-v="r">Raw JSON-LD</button></div>
+<div id="msg"></div><div id="out"></div>
+<script>
+const $=id=>document.getElementById(id),out=$('out'),msg=$('msg');
+let data=null,view='e';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const arr=v=>v==null?[]:Array.isArray(v)?v:[v];
+function triples(graph){const T=[];let b=0;
+ const node=o=>{const id=o['@id']||('_:b'+(++b));
+  for(const[k,v]of Object.entries(o)){if(k==='@id'||k==='@context')continue;
+   if(k==='@type'){for(const t of arr(v))T.push([id,'rdf:type','schema:'+t]);continue}
+   for(const x of arr(v)){
+    if(x&&typeof x==='object'){if(x['@id']&&Object.keys(x).length===1)T.push([id,'schema:'+k,x['@id']]);else T.push([id,'schema:'+k,node(x)])}
+    else T.push([id,'schema:'+k,'"'+x+'"'])}}
+  return id};
+ for(const n of graph)node(n);return T}
+function render(){out.textContent='';if(!data)return;
+ if(view==='l'){out.append(el('pre','',data.llms||'(no /llms.txt found)'));return}
+ if(view==='r'){out.append(el('pre','',JSON.stringify(data.ld,null,1)));return}
+ if(!data.graph.length){out.append(el('p','','No JSON-LD found on this page: for a machine that reads only structured data, this page says nothing.'));return}
+ if(view==='t'){const T=triples(data.graph);const tb=el('table');const h=tb.createTHead().insertRow();for(const x of['subject','predicate','object']){const th=el('th','',x);h.append(th)}
+  for(const[s,p,o]of T.slice(0,400)){const r=tb.insertRow();r.insertCell().textContent=s;r.insertCell().textContent=p;r.insertCell().textContent=o}
+  out.append(el('p','',T.length+' triples (shown: '+Math.min(T.length,400)+'). The same facts a graph database would load.'),tb);return}
+ const tb=el('table'),h=tb.createTHead().insertRow();for(const x of['@type','@id','name','what it says'])h.append(el('th','',x));
+ for(const n of data.graph){const r=tb.insertRow();r.insertCell().textContent=arr(n['@type']).join(', ');r.insertCell().textContent=n['@id']||'(blank node)';r.insertCell().textContent=n.name||'';
+  r.insertCell().textContent=Object.keys(n).filter(k=>!['@type','@id','name','@context'].includes(k)).join(', ')}
+ out.append(tb);
+ for(const n of data.graph){if(n.knowsAbout){out.append(el('h3','','knowsAbout: topics this entity claims expertise in'));const c=el('div','chips');for(const k of arr(n.knowsAbout))c.append(el('span','',k));out.append(c);break}}}
+async function look(){msg.className='';let u=$('u').value.trim();msg.textContent='Fetching '+u+' …';out.textContent='';
+ try{const r=await fetch(u);if(!r.ok)throw new Error(r.status);const html=await r.text();
+  const doc=new DOMParser().parseFromString(html,'text/html');const ld=[];
+  for(const s of doc.querySelectorAll('script[type="application/ld+json"]')){try{ld.push(JSON.parse(s.textContent))}catch(e){}}
+  const graph=ld.flatMap(j=>j['@graph']?j['@graph']:arr(j));
+  let llms='';try{const o=new URL('/llms.txt',u);const l=await fetch(o);if(l.ok)llms=await l.text()}catch(e){}
+  data={ld,graph,llms};
+  msg.textContent=(graph.length?graph.length+' entities in '+ld.length+' JSON-LD block(s)':'no JSON-LD')+(llms?'; llms.txt found ('+llms.length+' characters)':'; no llms.txt')+'. Fetched live in your browser; nothing is stored.';render()
+ }catch(e){msg.className='err';msg.textContent='Could not read that page: '+e.message+'. Many sites do not allow browsers on other sites to read them (CORS); futuresociety.ch does.'}}
+$('go').onclick=look;$('u').onkeydown=e=>{if(e.key==='Enter')look()};
+for(const b of document.querySelectorAll('button[data-v]'))b.onclick=()=>{view=b.dataset.v;for(const x of document.querySelectorAll('button[data-v]'))x.className=x===b?'on':'';render()};
+look();
+</script></body></html>

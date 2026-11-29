@@ -30,7 +30,7 @@
   ],
   [
    "10",
-   "Hypermedia APIs#1",
+   "Semantic Interoperability#1",
    "start"
   ],
   [
@@ -1604,14 +1604,14 @@
   ],
   [
    "10",
-   "~http://www.ted.com/talks/tim_berners_lee_on_the_next_web?language=en",
-   "http://www.ted.com/talks/tim_berners_lee_on_the_next_web?language=en",
+   "~ted.com/talks/tim_berners_lee_on_the_next_web",
+   "ted.com/talks/tim_berners_lee_on_the_next_web",
    "http://www.ted.com/talks/tim_berners_lee_on_the_next_web?language=en"
   ],
   [
    "10",
-   "~https://commons.wikimedia.org/wiki/File:Coa_stgallen.svg",
-   "https://commons.wikimedia.org/wiki/File:Coa_stgallen.svg",
+   "~Coa_stgallen.svg (Wikimedia Commons)",
+   "Coa_stgallen.svg (Wikimedia Commons)",
    "https://commons.wikimedia.org/wiki/File:Coa_stgallen.svg"
   ],
   [
@@ -1640,8 +1640,8 @@
   ],
   [
    "10",
-   "~https://www.dublincore.org/specifications/dublin-core/dcmi-terms/",
-   "https://www.dublincore.org/specifications/dublin-core/dcmi-terms/",
+   "~dublincore.org/…/dcmi-terms/",
+   "dublincore.org/…/dcmi-terms/",
    "https://www.dublincore.org/specifications/dublin-core/dcmi-terms/"
   ],
   [
@@ -1733,7 +1733,7 @@
   "Principled Architectural Design for Distributed Information Systems": "07b#start",
   "Interaction Styles": "08#start",
   "Decoupling": "09#start",
-  "Hypermedia APIs": "10#start",
+  "Semantic Interoperability": "10#start",
   "Interaction with AI Agents and with Physical Devices": "11#start"
  },
  "goals": {

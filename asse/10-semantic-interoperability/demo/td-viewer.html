@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live WoT Thing Description viewer</title>
+<style>
+:root{--green:#00802f;--pink:#e5006e}
+*{box-sizing:border-box}body{margin:0;font:14px/1.4 system-ui,sans-serif;color:#111;padding:10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+select,button{font:inherit;padding:4px 9px;border:1px solid var(--green);border-radius:6px;background:#fff;color:var(--green)}
+button.on{background:var(--green);color:#fff}
+#msg{color:#555;font-size:12px;margin:4px 0}#msg.err{color:#b00020}
+h3{margin:10px 0 4px;color:var(--green);font-size:15px}
+.meta{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.card{border:1px solid #cfd8d2;border-left:4px solid var(--green);border-radius:6px;padding:6px 8px;background:#fafdfb}
+.card.action{border-left-color:var(--pink)}.card.event{border-left-color:#e08a00}
+.card b{font-size:14px}.tag{font-size:11px;padding:0 5px;border-radius:8px;background:#e8f3ec;color:var(--green);margin-left:4px}
+.card.action .tag{background:#fde6f0;color:var(--pink)}
+.form{font:12px ui-monospace,Consolas,monospace;margin-top:4px;overflow-wrap:anywhere}
+.m{font-weight:700;color:var(--pink)}.schema{font-size:12px;color:#444;margin:3px 0 0 4px}
+pre{background:#f4f4f4;border-radius:6px;padding:8px;overflow:auto;font-size:12px;max-height:420px;white-space:pre-wrap;word-break:break-all}
+a{color:var(--green)}
+</style></head><body>
+<div class="bar">
+ <label>Robot <select id="robot"></select></label>
+ <button id="v1" class="on">Affordances</button><button id="v2">Raw Turtle</button><button id="v3">curl commands</button>
+</div>
+<div id="msg">Loading…</div><div id="out"></div>
+<script src="https://cdn.jsdelivr.net/npm/n3@1.17.4/browser/n3.min.js"></script>
+<script>
+const BASE='https://yggdrasil.interactions.ics.unisg.ch/workspaces/102/artifacts/';
+const ROBOTS=[['cherryBot','cherryBot (physical uFactory xArm7, Room 61-102)'],['pretendaBot','pretendaBot (simulated)'],['pretendaBot1','pretendaBot1'],['pretendaBot2','pretendaBot2'],['pretendaBot3','pretendaBot3']];
+const TD='https://www.w3.org/2019/wot/td#',HCTL='https://www.w3.org/2019/wot/hypermedia#',JS='https://www.w3.org/2019/wot/json-schema#',HTV='http://www.w3.org/2011/http#',RDF='http://www.w3.org/1999/02/22-rdf-syntax-ns#';
+const $=id=>document.getElementById(id),sel=$('robot'),msg=$('msg'),out=$('out');
+for(const[i,l]of ROBOTS)sel.add(new Option(l,i));
+let ttl='',store=null,view=1;
+const local=u=>u.replace(/^.*[#\/]/,''),pre=u=>u.startsWith(JS)?'js:'+local(u):u.startsWith(TD)?'td:'+local(u):u.includes('ufactory')?'ufactory:'+local(u):local(u);
+const one=(s,p)=>{const q=store.getQuads(s,p,null,null)[0];return q&&q.object};
+const all=(s,p)=>store.getQuads(s,p,null,null).map(q=>q.object);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function schema(n,depth=0){const d=el('div','schema');
+ const props=all(n,JS+'properties'),nm=one(n,JS+'propertyName');
+ const ty=all(n,RDF+'type').map(t=>t.value).filter(v=>v.startsWith(JS)&&!/Object|Schema$/.test(local(v))||/Number|Integer|String|Boolean/.test(local(v))).map(pre).join(', ');
+ const mn=one(n,JS+'minimum'),mx=one(n,JS+'maximum');
+ if(nm)d.textContent=nm.value+(ty?' : '+ty:'')+(mn&&mx?'  ['+mn.value+' … '+mx.value+']':'');
+ if(depth<4)for(const p of props){const c=schema(p,depth+1);c.style.marginLeft='12px';d.append(c)}
+ return d}
+function forms(n){return all(n,TD+'hasForm').map(f=>{const op=one(f,HCTL+'hasOperationType'),opn=op?local(op.value):'';
+ const m=one(f,HTV+'methodName');return{method:m?m.value:(opn==='invokeAction'?'POST':'GET'),target:one(f,HCTL+'hasTarget').value,type:(one(f,HCTL+'forContentType')||{}).value||'',op:opn}})}
+function affs(root){const rows=[];
+ for(const[p,k]of[['hasPropertyAffordance','property'],['hasActionAffordance','action'],['hasEventAffordance','event']])
+  for(const a of all(root,TD+p))rows.push({k,a,name:(one(a,TD+'name')||{}).value||'?',forms:forms(a)});
+ return rows}
+function render(){out.textContent='';
+ const root=store.getQuads(null,RDF+'type',TD+'Thing',null)[0].subject;
+ const base=one(root,TD+'hasBase');
+ if(view===2){out.append(Object.assign(el('pre'),{textContent:ttl}));return}
+ const rows=affs(root);
+ if(view===3){const pr=el('pre');pr.textContent=rows.flatMap(r=>r.forms.map(f=>`# ${r.k}: ${r.name}\ncurl -X ${f.method}${f.type&&f.method!=='GET'?` -H 'Content-Type: ${f.type}'`:''} '${f.target}'`)).join('\n\n');
+  out.append(el('p','',"A client composes these requests at run time from the TD: nothing here is hard-coded in the client. (Authentication header omitted.)"),pr);return}
+ const m=el('div','meta');
+ const t=one(root,TD+'title');m.append(el('span','','Thing: '+(t?t.value:'')));
+ if(base)m.append(Object.assign(el('span'),{textContent:'Base: '+base.value}));
+ const sec=one(root,TD+'hasSecurityConfiguration'),st=sec&&one(sec,RDF+'type');
+ if(st)m.append(el('span','','Security: '+local(st.value)));
+ out.append(m,el('div','','Types: '+all(root,RDF+'type').map(x=>pre(x.value)).join(', ')));
+ for(const[k,h]of[['property','Properties (read state)'],['action','Actions (change the world)'],['event','Events']]){
+  const rs=rows.filter(r=>r.k===k);if(!rs.length)continue;out.append(el('h3','',h+' ('+rs.length+')'));
+  const g=el('div','grid');
+  for(const r of rs){const c=el('div','card '+k),b=el('b','',r.name);
+   for(const ty of all(r.a,RDF+'type').map(x=>x.value).filter(v=>v.includes('ufactory'))){b.append(el('span','tag',local(ty)));break}
+   c.append(b);
+   for(const f of r.forms){const d=el('div','form');d.append(el('span','m',f.method+' '),document.createTextNode(f.target.replace('https://api.interactions.ics.unisg.ch','')+'  '+(f.type?'('+f.type+')':'')+(f.op?' → '+f.op:'')));c.append(d)}
+   for(const p of all(r.a,JS+'properties'))c.append(schema(p));
+   g.append(c)}
+  out.append(g)}}
+async function load(){msg.className='';msg.textContent='Fetching '+BASE+sel.value+' …';out.textContent='';
+ try{const r=await fetch(BASE+sel.value,{headers:{Accept:'text/turtle'}});if(!r.ok)throw new Error(r.status);
+  ttl=await r.text();store=new N3.Store(new N3.Parser({baseIRI:BASE+sel.value}).parse(ttl));
+  msg.textContent='Live from yggdrasil.interactions.ics.unisg.ch (HSG hypermedia environment), parsed in your browser. Read-only: no request is sent to the robot.';render()
+ }catch(e){msg.className='err';msg.textContent='Could not load the Thing Description: '+e.message}}
+sel.onchange=load;
+for(const n of[1,2,3])$('v'+n).onclick=()=>{view=n;for(const m of[1,2,3])$('v'+m).className=m===n?'on':'';if(store)render()};
+load();
+</script></body></html>
